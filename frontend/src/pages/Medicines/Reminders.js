@@ -10,7 +10,8 @@ const Reminders = () => {
     pending: [],
     taken: [],
     skipped: [],
-    missed: []
+    missed: [],
+    snoozed: []
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -38,6 +39,9 @@ const Reminders = () => {
       // Check for pending reminders and notify if enabled
       if (response.data.pending && response.data.pending.length > 0) {
         checkAndNotify(response.data.pending);
+      }
+      if (response.data.snoozed && response.data.snoozed.length > 0) {
+        checkAndNotify(response.data.snoozed);
       }
       
       setError(null);
@@ -121,7 +125,8 @@ const Reminders = () => {
       reminders.pending.length +
       reminders.taken.length +
       reminders.skipped.length +
-      reminders.missed.length
+      reminders.missed.length +
+      reminders.snoozed.length
     );
   };
 
@@ -173,6 +178,10 @@ const Reminders = () => {
         <div className={`${styles.stat} ${styles.adherenceStat}`}>
           <span className={styles.statValue}>{getAdherenceRate()}%</span>
           <span className={styles.statLabel}>{t('medicines.todaysAdherence')}</span>
+        </div>
+        <div className={styles.stat}>
+          <span className={styles.statValue}>{reminders.snoozed.length}</span>
+          <span className={styles.statLabel}>Snoozed</span>
         </div>
       </div>
 
@@ -228,6 +237,24 @@ const Reminders = () => {
               </h2>
               <div className={styles.reminderGrid}>
                 {reminders.skipped.map((reminder) => (
+                  <ReminderCard
+                    key={reminder.id}
+                    reminder={reminder}
+                    onUpdate={fetchReminders}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+
+          {reminders.snoozed.length > 0 && (
+            <div className={styles.reminderSection}>
+              <h2 className={styles.sectionTitle}>
+                <span className={styles.sectionIcon}>💤</span>
+                Snoozed ({reminders.snoozed.length})
+              </h2>
+              <div className={styles.reminderGrid}>
+                {reminders.snoozed.map((reminder) => (
                   <ReminderCard
                     key={reminder.id}
                     reminder={reminder}

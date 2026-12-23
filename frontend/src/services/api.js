@@ -131,11 +131,23 @@ export const medicinesAPI = {
   createReminder: (data) => api.post('/api/v1/medicines/reminders', data),
   takeReminder: (id, data) => api.post(`/api/v1/medicines/reminders/${id}/take`, data || {}),
   skipReminder: (id, data) => api.post(`/api/v1/medicines/reminders/${id}/skip`, data || {}),
-  updateReminder: (id, data) => api.post(
-    `/api/v1/medicines/reminders/${id}/${data?.status === 'skipped' ? 'skip' : 'take'}`,
-    { notes: data?.notes || '' }
-  ),
+  updateReminder: (id, data) => {
+    const status = data?.status;
+    const notes = data?.notes || '';
+    if (status === 'snoozed') {
+      return api.post(
+        `/api/v1/medicines/reminders/${id}/snooze`,
+        { status: 'snoozed', notes },
+        { params: { minutes: data?.snooze_minutes || 15 } }
+      );
+    }
+    if (status === 'skipped') {
+      return api.post(`/api/v1/medicines/reminders/${id}/skip`, { status, notes });
+    }
+    return api.post(`/api/v1/medicines/reminders/${id}/take`, { status: status || 'taken', notes });
+  },
   deleteReminder: (id) => api.delete(`/api/v1/medicines/reminders/${id}`),
+  sendTestEmail: () => api.post('/api/v1/medicines/reminders/email-test'),
   getAdherence: (medicineId, days) => api.get(`/api/v1/medicines/adherence/${medicineId}`, { params: { days } }),
 };
 

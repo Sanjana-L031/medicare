@@ -4,9 +4,85 @@ Checks for drug interactions using structured data
 Never tells users to stop medications independently
 """
 import logging
+import re
 from typing import List, Dict, Any, Optional
 
 logger = logging.getLogger(__name__)
+
+# Tokens that carry no identity (strengths, pack forms, filler words)
+NOISE_TOKENS = {
+    'mg', 'mcg', 'ml', 'g', 'gr', 'tab', 'tabs', 'tablet', 'tablets',
+    'cap', 'caps', 'capsule', 'capsules', 'sr', 'er', 'mr', 'xr', 'ds',
+    'forte', 'plus', 'od', 'bd', 'tds', 'qid', 'usp', 'ip', 'usp',
+    'supplements', 'supplement', 'tablet(s)', 'and', 'the'
+}
+
+# Brand -> known-ingredient aliases (normalized keys). Add freely; the
+# matcher also does direct contains/token matching, so this list only needs
+# the brands whose names share nothing with the generic name.
+BRAND_ALIASES = {
+    # paracetamol / acetaminophen
+    'paracetamol': 'paracetamol',
+    'acetaminophen': 'paracetamol',
+    'crocin': 'paracetamol',
+    'dolo': 'paracetamol',
+    'calpol': 'paracetamol',
+    'pcm': 'paracetamol',
+    'metacin': 'paracetamol',
+    'pyrigesic': 'paracetamol',
+    # nsaids
+    'ibuprofen': 'ibuprofen',
+    'brufen': 'ibuprofen',
+    'advil': 'ibuprofen',
+    'motrin': 'ibuprofen',
+    'nurofen': 'ibuprofen',
+    'ibugesic': 'ibuprofen',
+    'naproxen': 'naproxen',
+    'naprosyn': 'naproxen',
+    'aspirin': 'aspirin',
+    'acetylsalicylic acid': 'aspirin',
+    'disprin': 'aspirin',
+    'ecosprin': 'aspirin',
+    'aspirin bp': 'aspirin',
+    # anticoagulants
+    'warfarin': 'warfarin',
+    'warf': 'warfarin',
+    'coumadin': 'warfarin',
+    'acitrom': 'warfarin',
+    # antibiotics
+    'metronidazole': 'metronidazole',
+    'flagyl': 'metronidazole',
+    'metrogyi': 'metronidazole',
+    'metrogyl': 'metronidazole',
+    # statins / cv
+    'simvastatin': 'simvastatin',
+    'simvotin': 'simvastatin',
+    'zocor': 'simvastatin',
+    'amlodipine': 'amlodipine',
+    'amlopres': 'amlodipine',
+    'amlop': 'amlodipine',
+    'lisinopril': 'lisinopril',
+    'zestril': 'lisinopril',
+    'lisinop': 'lisinopril',
+    # diabetes
+    'metformin': 'metformin',
+    'glucophage': 'metformin',
+    'glycomet': 'metformin',
+    'metamin': 'metformin',
+    # antidepressants
+    'fluoxetine': 'fluoxetine',
+    'prozac': 'fluoxetine',
+    'fludac': 'fluoxetine',
+    'tramadol': 'tramadol',
+    'ultracet': 'tramadol',
+    'tryptophan': 'tryptophan',
+    # supplements
+    'potassium': 'potassium',
+    'potassium chloride': 'potassium',
+    'kcl': 'potassium',
+    'vitamin k': 'vitamin k',
+    'alcohol': 'alcohol',
+}
 
 
 class MedicineInteractionService:
@@ -14,10 +90,13 @@ class MedicineInteractionService:
     
     def __init__(self):
         """Initialize interaction service with known interactions database"""
-        # Structured interaction database
-        # In production, this should be loaded from a reliable medical database
-        # such as DrugBank, FDA, or similar authoritative sources
         self.interactions_db = self._load_interactions_database()
+        self._alias_map = {
+            normalized_alias: canonical
+            for normalized_alias, canonical in BRAND_ALIASES.items()
+        }
+        # Canonical generic names that have interaction entries
+        self._db_keys = list(self.interactions_db.keys())
         
         self.disclaimer = """
 ⚠️ INTERACTION CHECK DISCLAIMER:
@@ -27,26 +106,85 @@ class MedicineInteractionService:
 - This system may not detect all possible interactions
 - New interactions may be discovered after this data was compiled
 - Individual factors (age, conditions, allergies) affect interaction risk
+- 'No interactions found' means none are listed in this app's reference
+  table - it is NOT a guarantee that medicines are safe together
 """
+    
+    # ------------------------------------------------------------------
+    # Flexible name matching
+    # ------------------------------------------------------------------
+    
+    @staticmethod
+    def _clean(name: str) -> str:
+        """Lowercase, strip strengths/forms/filler words from a medicine name."""
+        if not isinstance(name, str):
+            return ""
+        lowered = name.lower()
+        lowered = re.sub(r"[^a-z0-9\s]", " ", lowered)
+        tokens = [
+            tok for tok in lowered.split()
+            if tok and not tok.isdigit() and tok not in NOISE_TOKENS
+        ]
+        return " ".join(tokens)
+    
+    def _resolve(self, name: str) -> List[str]:
+        """
+        Map a user-entered name (generic, brand, or 'Ibuprofen 400mg tab')
+        to the canonical interaction-database keys it may refer to.
+        Returns 0..n keys; unknown names return [].
+        """
+        cleaned = self._clean(name)
+        if not cleaned:
+            return []
+        
+        hits = set()
+        
+        # Direct containment against known generic keys
+        for key in self._db_keys:
+            key_cleaned = self._clean(key)
+            if key_cleaned and (key_cleaned in cleaned or cleaned in key_cleaned):
+                hits.add(key)
+        
+        # Alias table (brands etc.)
+        for alias, canonical in self._alias_map.items():
+            if (alias in cleaned or cleaned in alias) and canonical in self.interactions_db:
+                hits.add(canonical)
+        
+        return sorted(hits)
+    
+    @staticmethod
+    def _phrase_matches(candidate_names: List[str], phrase: str) -> bool:
+        """
+        True when any cleaned candidate string matches the interacting-with
+        phrase, by containment or by sharing a significant token (>=3 chars,
+        not a filler word). Letting 'potassium chloride' match the phrase
+        'potassium supplements' is intentional recall for supplements.
+        """
+        phrase_tokens = {t for t in phrase.split() if len(t) >= 3 and t not in NOISE_TOKENS}
+        if not phrase_tokens:
+            return False
+        for candidate in candidate_names:
+            cand_tokens = set(candidate.split())
+            if phrase in candidate or candidate in phrase:
+                return True
+            if phrase_tokens & (cand_tokens | {t for t in cand_tokens if len(t) >= 3}):
+                shared = phrase_tokens & cand_tokens
+                if shared:
+                    return True
+        return False
+    
+    # ------------------------------------------------------------------
+    # Interaction data
+    # ------------------------------------------------------------------
     
     def _load_interactions_database(self) -> Dict[str, List[Dict[str, Any]]]:
         """
-        Load structured interactions database
-        
-        In production, this should:
-        1. Load from authoritative medical database
-        2. Be regularly updated
-        3. Include comprehensive interaction data
-        
-        Returns:
-            Dictionary mapping medicine names to list of interactions
+        Structured interaction entries.
+
+        In production this should be loaded from an authoritative medical
+        database (DrugBank, FDA, etc.) and refreshed regularly.
         """
-        # Example structured interactions data
-        # Format: medicine_name -> [list of interactions]
-        # Each interaction has: interacts_with, severity, description, effects, recommendation
-        
         interactions = {
-            # Common blood thinners
             "warfarin": [
                 {
                     "interacts_with": ["aspirin", "ibuprofen", "naproxen"],
@@ -56,7 +194,14 @@ class MedicineInteractionService:
                     "recommendation": "Consult your doctor immediately. Alternative pain relievers may be recommended."
                 },
                 {
-                    "interacts_with": ["vitamin k", "vitamin k supplements"],
+                    "interacts_with": ["paracetamol"],
+                    "severity": "moderate",
+                    "description": "Regular paracetamol use can increase warfarin's effect and bleeding risk.",
+                    "possible_effects": ["Increased INR", "Bleeding risk with prolonged use"],
+                    "recommendation": "Occasional use is usually fine. Consult your doctor if you need paracetamol regularly."
+                },
+                {
+                    "interacts_with": ["vitamin k"],
                     "severity": "moderate",
                     "description": "Vitamin K can reduce the effectiveness of warfarin.",
                     "possible_effects": ["Reduced anticoagulant effect", "Increased clotting risk"],
@@ -64,7 +209,6 @@ class MedicineInteractionService:
                 }
             ],
             
-            # Antibiotics
             "metronidazole": [
                 {
                     "interacts_with": ["alcohol"],
@@ -75,7 +219,6 @@ class MedicineInteractionService:
                 }
             ],
             
-            # Statins
             "simvastatin": [
                 {
                     "interacts_with": ["amlodipine"],
@@ -86,10 +229,9 @@ class MedicineInteractionService:
                 }
             ],
             
-            # Blood pressure medications
             "lisinopril": [
                 {
-                    "interacts_with": ["potassium supplements", "potassium chloride"],
+                    "interacts_with": ["potassium"],
                     "severity": "moderate",
                     "description": "ACE inhibitors with potassium supplements can cause high potassium levels.",
                     "possible_effects": ["Hyperkalemia", "Irregular heartbeat", "Muscle weakness"],
@@ -97,7 +239,6 @@ class MedicineInteractionService:
                 }
             ],
             
-            # Diabetes medications
             "metformin": [
                 {
                     "interacts_with": ["alcohol"],
@@ -108,7 +249,6 @@ class MedicineInteractionService:
                 }
             ],
             
-            # Antidepressants
             "fluoxetine": [
                 {
                     "interacts_with": ["tramadol", "tryptophan"],
@@ -119,7 +259,6 @@ class MedicineInteractionService:
                 }
             ],
             
-            # NSAIDs
             "ibuprofen": [
                 {
                     "interacts_with": ["aspirin"],
@@ -146,24 +285,46 @@ class MedicineInteractionService:
                     "recommendation": "Avoid taking multiple NSAIDs together unless specifically directed by your doctor."
                 }
             ],
+            
+            "paracetamol": [
+                {
+                    "interacts_with": ["warfarin"],
+                    "severity": "moderate",
+                    "description": "Regular paracetamol use can increase warfarin's anticoagulant effect.",
+                    "possible_effects": ["Increased INR", "Higher bleeding risk with prolonged use"],
+                    "recommendation": "Occasional doses are usually acceptable; discuss regular use with your doctor."
+                },
+                {
+                    "interacts_with": ["alcohol"],
+                    "severity": "moderate",
+                    "description": "Heavy alcohol use with paracetamol increases liver toxicity risk.",
+                    "possible_effects": ["Liver stress", "Raised liver enzymes"],
+                    "recommendation": "Limit alcohol while taking paracetamol, especially with regular dosing."
+                }
+            ],
         }
         
         return interactions
+    
+    # ------------------------------------------------------------------
+    # Checks
+    # ------------------------------------------------------------------
     
     def check_interactions(
         self,
         medicine_names: List[str]
     ) -> Dict[str, Any]:
         """
-        Check for interactions between medicines
-        
-        Args:
-            medicine_names: List of medicine names to check
-            
-        Returns:
-            Dictionary with interaction results
+        Check for interactions between medicines.
+
+        Matching is flexible: names are normalized, brand aliases resolve to
+        their generic key, strengths/forms are ignored, and containment or a
+        shared significant token counts as a match. Pairs are deduplicated by
+        resolved generic keys, so one drug entered twice reports once.
         """
-        if not medicine_names or len(medicine_names) < 2:
+        medicine_names = [n for n in (medicine_names or []) if isinstance(n, str) and n.strip()]
+        
+        if len(medicine_names) < 2:
             return {
                 "has_interactions": False,
                 "interactions": [],
@@ -173,141 +334,91 @@ class MedicineInteractionService:
             }
         
         try:
-            # Normalize medicine names (lowercase, strip whitespace)
-            normalized_names = [name.lower().strip() for name in medicine_names]
+            # Participant model: every entered name is a participant carrying
+            # its display label, cleaned string, and resolved canonical keys
+            # (0..n). Substances that only ever appear as the 'interacts_with'
+            # side (potassium, alcohol, vitamin K) legitimately resolve to no
+            # key, so partners are matched against names, not just keys.
+            participants = []
+            seen_labels = set()
             
-            # Find interactions
+            for name in medicine_names:
+                cleaned = self._clean(name)
+                if not cleaned or cleaned in seen_labels:
+                    continue
+                seen_labels.add(cleaned)
+                participants.append({
+                    'label': name,
+                    'clean': cleaned,
+                    'keys': set(self._resolve(name))
+                })
+            
             found_interactions = []
+            seen_pairs = set()
             
-            for i, medicine_a in enumerate(normalized_names):
-                # Check if this medicine has known interactions
-                if medicine_a in self.interactions_db:
-                    interactions_list = self.interactions_db[medicine_a]
-                    
-                    # Check against all other medicines
-                    for j, medicine_b in enumerate(normalized_names):
-                        if i != j:  # Don't compare with itself
-                            # Check if medicine_b interacts with medicine_a
-                            for interaction in interactions_list:
-                                interacting_medicines = [m.lower() for m in interaction["interacts_with"]]
+            def partner_identity(participant):
+                return sorted(participant['keys'])[0] if participant['keys'] else participant['clean']
+            
+            for key_a, entries in self.interactions_db.items():
+                medicine_a_sides = [p for p in participants if key_a in p['keys']]
+                if not medicine_a_sides:
+                    continue
+                
+                for entry in entries:
+                    for phrase in entry["interacts_with"]:
+                        phrase_cleaned = self._clean(phrase)
+                        
+                        for side_a in medicine_a_sides:
+                            for partner in participants:
+                                if partner is side_a:
+                                    continue
+                                # Same drug entered under two labels: not a pair
+                                if key_a in partner['keys']:
+                                    continue
                                 
-                                if medicine_b in interacting_medicines:
-                                    # Found an interaction
-                                    found_interactions.append({
-                                        "medicine_a": medicine_names[i],  # Original case
-                                        "medicine_b": medicine_names[j],  # Original case
-                                        "severity": interaction["severity"],
-                                        "description": interaction["description"],
-                                        "possible_effects": interaction["possible_effects"],
-                                        "recommendation": interaction["recommendation"]
-                                    })
-            
-            # Remove duplicate interactions (A-B and B-A)
-            unique_interactions = self._remove_duplicate_interactions(found_interactions)
+                                partner_names = [partner['clean']] + [
+                                    self._clean(k) for k in partner['keys']
+                                ]
+                                if not self._phrase_matches(partner_names, phrase_cleaned):
+                                    continue
+                                
+                                pair = tuple(sorted([key_a, partner_identity(partner)]))
+                                if pair in seen_pairs:
+                                    continue
+                                seen_pairs.add(pair)
+                                
+                                found_interactions.append({
+                                    "medicine_a": side_a['label'],
+                                    "medicine_b": partner['label'],
+                                    "severity": entry["severity"],
+                                    "description": entry["description"],
+                                    "possible_effects": entry["possible_effects"],
+                                    "recommendation": entry["recommendation"]
+                                })
             
             return {
-                "has_interactions": len(unique_interactions) > 0,
-                "interactions": unique_interactions,
+                "has_interactions": len(found_interactions) > 0,
+                "interactions": found_interactions,
                 "checked_medicines": medicine_names,
                 "disclaimer": self.disclaimer
             }
-            
+        
         except Exception as e:
             logger.error(f"Error checking interactions: {str(e)}")
             return {
-                "has_interactions": None,
+                "has_interactions": False,
                 "interactions": [],
                 "checked_medicines": medicine_names,
                 "error": "Interaction check could not be completed. Please consult your pharmacist or doctor.",
                 "disclaimer": self.disclaimer
             }
     
-    def _remove_duplicate_interactions(
-        self,
-        interactions: List[Dict[str, Any]]
-    ) -> List[Dict[str, Any]]:
-        """
-        Remove duplicate interactions (e.g., A-B and B-A are the same)
-        
-        Args:
-            interactions: List of interaction dictionaries
-            
-        Returns:
-            List with duplicates removed
-        """
-        seen = set()
-        unique = []
-        
-        for interaction in interactions:
-            # Create a sorted tuple of the two medicines as a unique key
-            key = tuple(sorted([
-                interaction["medicine_a"].lower(),
-                interaction["medicine_b"].lower()
-            ]))
-            
-            if key not in seen:
-                seen.add(key)
-                unique.append(interaction)
-        
-        return unique
-    
-    def get_severity_info(self, severity: str) -> Dict[str, str]:
-        """
-        Get information about interaction severity levels
-        
-        Args:
-            severity: Severity level (mild, moderate, severe)
-            
-        Returns:
-            Dictionary with severity information
-        """
-        severity_info = {
-            "severe": {
-                "label": "Severe",
-                "color": "red",
-                "icon": "⚠️",
-                "description": "This interaction may cause serious or life-threatening effects. Immediate medical attention may be required.",
-                "action": "Contact your doctor or pharmacist immediately."
-            },
-            "moderate": {
-                "label": "Moderate",
-                "color": "orange",
-                "icon": "⚡",
-                "description": "This interaction may require monitoring or dosage adjustment.",
-                "action": "Discuss with your doctor or pharmacist."
-            },
-            "mild": {
-                "label": "Mild",
-                "color": "yellow",
-                "icon": "ℹ️",
-                "description": "This interaction is generally minor but should be noted.",
-                "action": "Inform your healthcare provider at your next visit."
-            }
-        }
-        
-        return severity_info.get(severity.lower(), {
-            "label": "Unknown",
-            "color": "gray",
-            "icon": "❓",
-            "description": "Severity not classified.",
-            "action": "Consult your healthcare provider."
-        })
-    
     def check_new_medicine(
         self,
         new_medicine: str,
         existing_medicines: List[str]
     ) -> Dict[str, Any]:
-        """
-        Check if a new medicine interacts with existing medicines
-        
-        Args:
-            new_medicine: Name of medicine being added
-            existing_medicines: List of medicines already being taken
-            
-        Returns:
-            Interaction check results
-        """
+        """Check a new medicine against existing ones"""
         if not existing_medicines:
             return {
                 "has_interactions": False,
@@ -315,10 +426,7 @@ class MedicineInteractionService:
                 "message": "No existing medicines to check against",
                 "disclaimer": self.disclaimer
             }
-        
-        # Check interactions between new medicine and existing medicines
-        all_medicines = [new_medicine] + existing_medicines
-        return self.check_interactions(all_medicines)
+        return self.check_interactions([new_medicine] + existing_medicines)
 
 
 # Singleton instance

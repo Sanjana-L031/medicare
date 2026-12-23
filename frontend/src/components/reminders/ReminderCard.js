@@ -130,9 +130,9 @@ const ReminderCard = ({ reminder, onUpdate }) => {
           <div className={styles.foodInfo}>
             <span className={styles.foodIcon}>🍽️</span>
             <span className={styles.foodText}>
-              {reminder.food_relation === 'before' && 'Take before food'}
-              {reminder.food_relation === 'after' && 'Take after food'}
-              {reminder.food_relation === 'with' && 'Take with food'}
+              {(reminder.food_relation === 'before' || reminder.food_relation === 'before_food') && 'Take before food'}
+              {(reminder.food_relation === 'after' || reminder.food_relation === 'after_food') && 'Take after food'}
+              {(reminder.food_relation === 'with' || reminder.food_relation === 'with_food') && 'Take with food'}
             </span>
           </div>
         )}

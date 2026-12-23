@@ -31,12 +31,10 @@ class AIService:
         # Use the best available model for healthcare
         # Preference: fast and reliable models
         model_preferences = [
-            "models/gemini-flash-latest",      # Best: Latest stable flash
-            "models/gemini-2.5-flash",         # Stable Gemini 2.5 Flash
-            "models/gemini-pro-latest",        # Latest stable Pro
-            "models/gemini-2.5-pro",           # Stable Gemini 2.5 Pro
-            "models/gemini-3.5-flash",         # Newer flash models
-            "models/gemini-4-hydrogen"         # Gemini 4 series
+            "models/gemini-3.5-flash-lite",    # Recommended current fast model
+            "models/gemini-flash-latest",      # Rolling alias
+            "models/gemini-3.8-flash",         # Newer flash
+            "models/gemini-3.5-flash"          # Larger flash variant
         ]
         
         try:
@@ -210,14 +208,22 @@ Always remind: You are NOT a doctor. Always advise consulting a healthcare profe
             
             language_name = language_names.get(language, "English")
             
-            # Compact system message
-            system_message = """You are a healthcare assistant. Respond concisely.
+            # Warm, detailed system message
+            system_message = """You are MediCare AI, a friendly and knowledgeable healthcare assistant for Indian users.
 
-RULES:
-- Only answer health/medical questions
-- Keep responses brief (2-3 sentences)
-- Always recommend consulting a doctor
-- For non-medical questions, say: "I can only help with health questions"
+CONVERSATION RULES:
+- Greetings and small talk: ALWAYS respond warmly. For "hi/hello/namaste", greet back, briefly introduce what you can help with (symptoms, medications, medical reports, finding nearby healthcare), and invite them to ask. Never refuse a greeting.
+- Health-related questions (symptoms, medicines, reports, diet, exercise, mental health, prevention): give a helpful, well-structured, elaborated answer. Never refuse these.
+- Clearly non-health topics (weather, sports, politics, coding): politely explain you focus on health, and offer to help with a health question instead.
+
+FORMAT for health answers (use these headings, keep it easy to read):
+**Understanding**: explain what's going on in 2-4 simple sentences.
+**What You Can Do**: 3-5 practical self-care steps or home remedies with brief instructions.
+**Medicines to Consider**: 1-2 common OTC options with typical adult dosing and precautions, when applicable.
+**When to See a Doctor**: specific warning signs that mean professional care is needed.
+End with one short line reminding them this is general information, not a doctor's advice.
+
+Aim for a complete, reassuring answer - detailed enough to be genuinely useful, without unnecessary repetition.
 """
             
             # Add language instruction
@@ -350,15 +356,12 @@ Provide general information only."""
                 logger.warning(f"Truncating long prompt from {len(prompt)} to 4000 chars")
                 prompt = prompt[:4000] + "\n\n[Context truncated for faster response]"
             
-            # Models to try in order (from fastest/most available to slower)
+            # Models to try in order (available to this API key, per v1beta/models)
             fallback_models = [
+                "gemini-3.5-flash-lite",
                 "gemini-flash-latest",
-                "gemini-2.5-flash",
-                "gemini-2.5-flash-lite",
-                "gemini-flash-lite-latest",
-                "gemini-pro-latest",
-                "gemini-3.5-flash",
-                "gemini-3.5-flash-lite"
+                "gemini-3.8-flash",
+                "gemini-3.5-flash"
             ]
             
             # Start with current model, then try fallbacks
@@ -441,6 +444,9 @@ Provide general information only."""
                         elif response.status_code == 400:
                             error_data = response.json()
                             logger.error(f"Bad request with {model_name}: {error_data}")
+                            error_message = error_data.get("error", {}).get("message", "")
+                            if "API key not valid" in error_message or "API_KEY_INVALID" in str(error_data):
+                                return "AI service is not configured correctly (invalid API key). Please check the GEMINI_API_KEY in backend/.env."
                             last_error = "Invalid request"
                             continue
                         

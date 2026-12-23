@@ -57,7 +57,7 @@ const Medicines = () => {
       const [dashboardRes, medicinesRes, remindersRes] = await Promise.all([
         medicinesAPI.getDashboard().catch(() => ({ data: null })),
         medicinesAPI.getAll().catch(() => ({ data: [] })),
-        medicinesAPI.getTodayReminders().catch(() => ({ data: { pending: [], taken: [], missed: [], skipped: [] } })),
+        medicinesAPI.getTodayReminders().catch(() => ({ data: { pending: [], taken: [], missed: [], skipped: [], snoozed: [] } })),
       ]);
 
       setDashboard(dashboardRes.data);
@@ -65,12 +65,13 @@ const Medicines = () => {
       setMedicines(allMeds);
 
       // Flatten reminders — backend returns { pending, taken, missed, skipped }
-      const remData = remindersRes.data || { pending: [], taken: [], missed: [], skipped: [] };
+      const remData = remindersRes.data || { pending: [], taken: [], missed: [], skipped: [], snoozed: [] };
       const allReminders = [
         ...(remData.pending || []),
         ...(remData.taken || []),
         ...(remData.missed || []),
         ...(remData.skipped || []),
+        ...(remData.snoozed || []),
       ];
       setReminders(allReminders);
 

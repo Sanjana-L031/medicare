@@ -51,6 +51,17 @@ class Settings(BaseSettings):
     # Legacy Ollama config (for reference only, not used)
     OLLAMA_BASE_URL: str = "http://localhost:11434"
     
+    # Email reminders (SMTP)
+    SMTP_HOST: str = ""
+    SMTP_PORT: int = 587
+    SMTP_USER: str = ""
+    SMTP_PASSWORD: str = ""
+    SMTP_FROM: str = ""
+    SMTP_USE_SSL: bool = False
+    REMINDER_EMAIL_ENABLED: bool = True
+    # Optional override for the recipient; defaults to the signed-in user's email
+    REMINDER_EMAIL_TO: str = ""
+
     # File Upload
     MAX_UPLOAD_SIZE: int = 10485760  # 10MB
     UPLOAD_DIR: str = "./uploads"

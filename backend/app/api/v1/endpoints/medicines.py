@@ -28,8 +28,10 @@ from app.schemas.medicine import (
     AdherenceHistoryResponse,
     MedicineDashboardResponse
 )
+from app.core.config import settings
 from app.services.medicine_interaction_service import medicine_interaction_service
 from app.services.medicine_reminder_service import medicine_reminder_service
+from app.services.email_service import email_service
 
 logger = logging.getLogger(__name__)
 
@@ -54,8 +56,8 @@ async def create_medicine(
         medicine_dict = medicine_data.dict()
         medicine_dict['user_id'] = ObjectId(current_user['_id'])
         medicine_dict['status'] = 'active'
-        medicine_dict['created_at'] = datetime.utcnow()
-        medicine_dict['updated_at'] = datetime.utcnow()
+        medicine_dict['created_at'] = datetime.now()
+        medicine_dict['updated_at'] = datetime.now()
         
         # Insert medicine
         result = await db.medicines.insert_one(medicine_dict)
@@ -99,6 +101,12 @@ async def get_medicines(
     - Returns sorted by start_date (most recent first)
     """
     try:
+        # Keep upcoming reminder slots populated (continuous medicines)
+        await medicine_reminder_service.ensure_upcoming_reminders(
+            db=db,
+            user_id=str(current_user['_id'])
+        )
+        
         # Build query
         query = {'user_id': ObjectId(current_user['_id'])}
         
@@ -138,6 +146,12 @@ async def get_medicine_dashboard(
     - Missed doses (today)
     """
     try:
+        # Keep upcoming reminder slots populated (continuous medicines)
+        await medicine_reminder_service.ensure_upcoming_reminders(
+            db=db,
+            user_id=str(current_user['_id'])
+        )
+        
         # Get active medicines ONLY
         active_medicines_cursor = db.medicines.find({
             'user_id': ObjectId(current_user['_id']),
@@ -185,6 +199,15 @@ async def get_medicine_dashboard(
             user_id=str(current_user['_id']),
             days=7
         )
+
+        # Dispatch due-dose reminder emails (at most once per reminder)
+        try:
+            await medicine_reminder_service.send_due_reminder_emails(
+                db=db,
+                user=current_user
+            )
+        except Exception as e:
+            logger.warning(f"Reminder email dispatch failed: {str(e)}")
 
         # Get completed medicines count
         completed_count = await db.medicines.count_documents({
@@ -261,7 +284,7 @@ async def update_medicine(
         
         # Build update data (only include fields that were provided)
         update_data = medicine_update.dict(exclude_unset=True)
-        update_data['updated_at'] = datetime.utcnow()
+        update_data['updated_at'] = datetime.now()
         
         # Check if timing was changed
         timing_changed = 'timing' in update_data and update_data['timing'] != existing_medicine.get('timing')
@@ -278,7 +301,7 @@ async def update_medicine(
             await db.medicine_reminders.delete_many({
                 'medicine_id': ObjectId(medicine_id),
                 'status': 'pending',
-                'reminder_date': {'$gte': datetime.utcnow()}
+                'reminder_date': {'$gte': datetime.now()}
             })
             
             # Get updated medicine
@@ -337,7 +360,7 @@ async def delete_medicine(
             {
                 '$set': {
                     'status': 'discontinued',
-                    'updated_at': datetime.utcnow()
+                    'updated_at': datetime.now()
                 }
             }
         )
@@ -346,7 +369,7 @@ async def delete_medicine(
         await db.medicine_reminders.delete_many({
             'medicine_id': ObjectId(medicine_id),
             'status': 'pending',
-            'reminder_date': {'$gte': datetime.utcnow()}
+            'reminder_date': {'$gte': datetime.now()}
         })
         
         return None
@@ -374,28 +397,64 @@ async def check_interactions(
     try:
         medicine_names = []
         
+        def add_name(name):
+            """Add a medicine name, ignoring blanks and duplicates."""
+            if not name or not str(name).strip():
+                return
+            name = str(name).strip()
+            lowered = name.lower()
+            if lowered not in {n.lower() for n in medicine_names}:
+                medicine_names.append(name)
+        
+        # Bulk check: explicit list of medicine names (medicines overview screen)
+        if request.medicine_names:
+            for name in request.medicine_names:
+                add_name(name)
+        
         # Add new medicine if provided
         if request.new_medicine_name:
-            medicine_names.append(request.new_medicine_name)
+            add_name(request.new_medicine_name)
         
         # Add existing medicine IDs if provided
         if request.medicine_ids:
             for med_id in request.medicine_ids:
-                medicine = await db.medicines.find_one({
-                    '_id': ObjectId(med_id),
-                    'user_id': ObjectId(current_user['_id'])
-                })
+                try:
+                    medicine = await db.medicines.find_one({
+                        '_id': ObjectId(med_id),
+                        'user_id': ObjectId(current_user['_id'])
+                    })
+                except Exception:
+                    medicine = None
                 if medicine:
-                    medicine_names.append(medicine.get('medicine_name', medicine.get('name')))
+                    add_name(medicine.get('medicine_name') or medicine.get('name'))
         
-        # If no medicine IDs provided, check against all active medicines
-        elif request.new_medicine_name:
+        # If only a new medicine was provided (no names/IDs), check against
+        # all of the user's active medicines
+        if request.new_medicine_name and not request.medicine_names and not request.medicine_ids:
             cursor = db.medicines.find({
                 'user_id': ObjectId(current_user['_id']),
                 'status': 'active'
             })
             active_medicines = await cursor.to_list(length=100)
-            medicine_names.extend([med['name'] for med in active_medicines])
+            for med in active_medicines:
+                add_name(med.get('medicine_name') or med.get('name'))
+        
+        # Enrich the gathered labels with the active ingredients stored on
+        # the user's medicines, so brand names match their generic keys.
+        if medicine_names:
+            actives = await db.medicines.find({
+                'user_id': ObjectId(current_user['_id']),
+                'status': 'active'
+            }).to_list(length=100)
+            by_name = {
+                (m.get('medicine_name') or m.get('name') or '').strip().lower(): m
+                for m in actives
+            }
+            for label in list(medicine_names):
+                med = by_name.get(label.strip().lower())
+                ingredient = (med or {}).get('active_ingredient')
+                if ingredient:
+                    add_name(ingredient)
         
         # Check interactions
         if len(medicine_names) < 2:
@@ -415,7 +474,7 @@ async def check_interactions(
                 'user_id': ObjectId(current_user['_id']),
                 'checked_medicines': medicine_names,
                 'interactions_found': len(result.get('interactions', [])),
-                'checked_at': datetime.utcnow()
+                'checked_at': datetime.now()
             }
             await db.medicine_interactions.insert_one(interaction_log)
         
@@ -448,10 +507,25 @@ async def get_todays_reminders(
     - missed: Reminders that were not taken
     """
     try:
+        # Keep upcoming reminder slots populated (continuous medicines)
+        await medicine_reminder_service.ensure_upcoming_reminders(
+            db=db,
+            user_id=str(current_user['_id'])
+        )
+        
         reminders_by_status = await medicine_reminder_service.get_todays_reminders(
             db=db,
             user_id=str(current_user['_id'])
         )
+
+        # Dispatch due-dose reminder emails (at most once per reminder)
+        try:
+            await medicine_reminder_service.send_due_reminder_emails(
+                db=db,
+                user=current_user
+            )
+        except Exception as e:
+            logger.warning(f"Reminder email dispatch failed: {str(e)}")
         
         # Enrich reminders with medicine details
         for status_key in reminders_by_status:
@@ -518,6 +592,30 @@ async def get_upcoming_reminders(
         raise HTTPException(status_code=500, detail="Failed to retrieve reminders")
 
 
+@router.post("/reminders/email-test")
+async def send_reminder_email_test(
+    current_user: User = Depends(get_current_user)
+):
+    """
+    Send a test reminder email to verify SMTP configuration.
+    Uses REMINDER_EMAIL_TO when set, otherwise the signed-in user's email.
+    """
+    recipient = settings.REMINDER_EMAIL_TO or current_user.get('email')
+    try:
+        await email_service.send_email(
+            subject="MediCare AI test email",
+            body=(
+                f"Hello {current_user.get('name') or 'there'},\n\n"
+                "This is a test message. Medicine reminder emails will look "
+                "like this when a dose is due.\n\n- MediCare AI"
+            ),
+            to_email=recipient
+        )
+        return {"success": True, "sent_to": recipient}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
 @router.post("/reminders/{reminder_id}/take")
 async def mark_reminder_taken(
     reminder_id: str,
@@ -553,9 +651,9 @@ async def mark_reminder_taken(
             'reminder_id': ObjectId(reminder_id),
             'action': 'taken',
             'scheduled_time': reminder['reminder_date'],
-            'action_time': datetime.utcnow(),
+            'action_time': datetime.now(),
             'notes': action.notes,
-            'created_at': datetime.utcnow()
+            'created_at': datetime.now()
         }
         await db.medicine_adherence.insert_one(adherence_entry)
         
@@ -603,9 +701,9 @@ async def mark_reminder_skipped(
             'reminder_id': ObjectId(reminder_id),
             'action': 'skipped',
             'scheduled_time': reminder['reminder_date'],
-            'action_time': datetime.utcnow(),
+            'action_time': datetime.now(),
             'notes': action.notes,
-            'created_at': datetime.utcnow()
+            'created_at': datetime.now()
         }
         await db.medicine_adherence.insert_one(adherence_entry)
         
@@ -649,7 +747,7 @@ async def snooze_reminder(
         return {
             "success": True,
             "message": f"Reminder snoozed for {minutes} minutes",
-            "snoozed_until": datetime.utcnow() + timedelta(minutes=minutes)
+            "snoozed_until": datetime.now() + timedelta(minutes=minutes)
         }
         
     except HTTPException:

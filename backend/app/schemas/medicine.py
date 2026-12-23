@@ -4,7 +4,20 @@ Request/Response models for medicine API
 """
 from datetime import datetime
 from typing import List, Optional
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
+
+
+def _coerce_date_only(value):
+    """Accept date-only strings ('YYYY-MM-DD') for datetime fields."""
+    if isinstance(value, str):
+        value = value.strip()
+        if not value:
+            return None
+        try:
+            return datetime.strptime(value, '%Y-%m-%d')
+        except ValueError:
+            pass
+    return value
 
 
 # Medicine Schemas
@@ -25,6 +38,11 @@ class MedicineCreate(BaseModel):
     notes: Optional[str] = None
     reminders_enabled: bool = True
 
+    @field_validator('start_date', 'end_date', mode='before')
+    @classmethod
+    def coerce_date_only(cls, v):
+        return _coerce_date_only(v)
+
 
 class MedicineUpdate(BaseModel):
     """Update medicine request"""
@@ -42,6 +60,11 @@ class MedicineUpdate(BaseModel):
     notes: Optional[str] = None
     status: Optional[str] = None
     reminders_enabled: Optional[bool] = None
+
+    @field_validator('start_date', 'end_date', mode='before')
+    @classmethod
+    def coerce_date_only(cls, v):
+        return _coerce_date_only(v)
 
 
 class MedicineResponse(BaseModel):
@@ -133,6 +156,8 @@ class InteractionCheck(BaseModel):
     """Check interaction request"""
     new_medicine_name: Optional[str] = None
     medicine_ids: Optional[List[str]] = []
+    # Bulk check by names (used by the medicines overview screen)
+    medicine_names: Optional[List[str]] = []
 
 
 class InteractionResponse(BaseModel):
