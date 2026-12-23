@@ -1,0 +1,819 @@
+/* Dashboard Container */
+.dashboard {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+/* Loading State */
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  gap: 1rem;
+}
+
+.spinner {
+  width: 50px;
+  height: 50px;
+  border: 4px solid #f3f4f6;
+  border-top: 4px solid #4a5568;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.loading p {
+  color: #7f8c8d;
+  font-size: 1rem;
+}
+
+/* Error State */
+.error {
+  background-color: #fee;
+  border-left: 4px solid #dc3545;
+  color: #721c24;
+  padding: 1rem 1.5rem;
+  border-radius: 6px;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.errorIcon {
+  font-size: 1.5rem;
+}
+
+/* 1. Welcome Header */
+.welcomeHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+  padding: 2rem;
+  background: linear-gradient(135deg, #4a5568 0%, #2d3748 100%);
+  border-radius: 12px;
+  color: white;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.welcomeText h1 {
+  font-size: 2rem;
+  margin: 0 0 0.5rem 0;
+  font-weight: 700;
+}
+
+.welcomeSubtext {
+  font-size: 1rem;
+  opacity: 0.95;
+  margin: 0;
+}
+
+.dateDisplay {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(255, 255, 255, 0.2);
+  padding: 0.75rem 1.25rem;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  backdrop-filter: blur(10px);
+}
+
+.dateIcon {
+  font-size: 1.25rem;
+}
+
+/* Section Styles */
+.section {
+  margin-bottom: 2.5rem;
+}
+
+.sectionTitle {
+  font-size: 1.5rem;
+  color: #2c3e50;
+  margin-bottom: 1.25rem;
+  font-weight: 600;
+}
+
+.sectionHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.25rem;
+}
+
+.viewAllLink {
+  color: #4a5568;
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 0.95rem;
+  transition: color 0.2s;
+}
+
+.viewAllLink:hover {
+  color: #2d3748;
+}
+
+/* 2. Health Overview */
+.healthOverviewGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+.overviewCard {
+  background: white;
+  border-radius: 10px;
+  padding: 1.25rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.overviewCard:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.overviewIcon {
+  font-size: 2rem;
+  flex-shrink: 0;
+}
+
+.overviewContent {
+  flex: 1;
+}
+
+.overviewLabel {
+  font-size: 0.85rem;
+  color: #7f8c8d;
+  margin-bottom: 0.25rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.overviewValue {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #2c3e50;
+}
+
+.bmiCategory {
+  font-size: 0.75rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  display: inline-block;
+  margin-top: 0.25rem;
+  font-weight: 500;
+}
+
+.bmiCategory.normal {
+  background-color: #d4edda;
+  color: #155724;
+}
+
+.bmiCategory.overweight {
+  background-color: #fff3cd;
+  color: #856404;
+}
+
+.bmiCategory.underweight {
+  background-color: #cce5ff;
+  color: #004085;
+}
+
+.bmiCategory.obese {
+  background-color: #f8d7da;
+  color: #721c24;
+}
+
+.conditionsCard, .allergiesCard {
+  grid-column: span 2;
+}
+
+.conditionsList, .allergiesList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.conditionTag, .allergyTag {
+  background-color: #e7f3ff;
+  color: #0066cc;
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.85rem;
+}
+
+.allergyTag {
+  background-color: #fff3cd;
+  color: #856404;
+}
+
+/* No Profile Banner */
+.noProfileBanner {
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  border-radius: 12px;
+  padding: 2.5rem;
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  margin-bottom: 2.5rem;
+}
+
+.bannerIcon {
+  font-size: 4rem;
+}
+
+.bannerContent h3 {
+  margin: 0 0 0.5rem 0;
+  font-size: 1.5rem;
+  color: #2c3e50;
+}
+
+.bannerContent p {
+  margin: 0 0 1rem 0;
+  color: #7f8c8d;
+}
+
+.createProfileBtn {
+  display: inline-block;
+  background: linear-gradient(135deg, #4a5568 0%, #2d3748 100%);
+  color: white;
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+  transition: transform 0.2s;
+}
+
+.createProfileBtn:hover {
+  transform: scale(1.05);
+}
+
+/* 3. Alerts & Reminders */
+.alertsGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.alertCard {
+  background: white;
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  border-left: 4px solid #4a5568;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.alertCard:hover {
+  transform: translateX(4px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+}
+
+.alertCard.warning {
+  border-left-color: #f39c12;
+  background-color: #fffbf0;
+}
+
+.alertCard.info {
+  border-left-color: #3498db;
+  background-color: #f0f8ff;
+}
+
+.alertIcon {
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+
+.alertMessage {
+  flex: 1;
+  color: #2c3e50;
+  font-weight: 500;
+}
+
+.alertArrow {
+  color: #4a5568;
+  font-weight: bold;
+  font-size: 1.25rem;
+}
+
+.noAlerts {
+  background: #f0f8ff;
+  border-radius: 8px;
+  padding: 2rem;
+  text-align: center;
+  color: #2c3e50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.noAlertsIcon {
+  font-size: 2rem;
+}
+
+/* 4. AI Health Assistant */
+.aiAssistantWidget {
+  background: linear-gradient(135deg, #4a5568 0%, #2d3748 100%);
+  border-radius: 12px;
+  padding: 2rem;
+  color: white;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.aiHeader h3 {
+  margin: 0 0 0.5rem 0;
+  font-size: 1.5rem;
+}
+
+.aiHeader p {
+  margin: 0 0 1.5rem 0;
+  opacity: 0.95;
+}
+
+.aiInputContainer {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.aiInput {
+  flex: 1;
+  padding: 0.875rem 1.25rem;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  background: rgba(255, 255, 255, 0.95);
+  color: #2c3e50;
+}
+
+.aiInput:focus {
+  outline: 2px solid rgba(255, 255, 255, 0.8);
+}
+
+.askBtn {
+  padding: 0.875rem 2rem;
+  background: rgba(255, 255, 255, 0.2);
+  border: 2px solid white;
+  color: white;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.askBtn:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.voiceBtn {
+  background: rgba(255, 255, 255, 0.2);
+  border: 2px solid white;
+  border-radius: 8px;
+  padding: 0.875rem;
+}
+
+.fullChatLink {
+  display: inline-block;
+  color: white;
+  text-decoration: none;
+  font-weight: 500;
+  opacity: 0.9;
+  transition: opacity 0.2s;
+}
+
+.fullChatLink:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+
+/* 5. Recent Health Records */
+.recordsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.25rem;
+}
+
+.recordCard {
+  background: white;
+  border-radius: 10px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.recordCard:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.recordHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.recordType {
+  background: #e7f3ff;
+  color: #0066cc;
+  padding: 0.25rem 0.75rem;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  text-transform: capitalize;
+  font-weight: 600;
+}
+
+.recordDate {
+  color: #7f8c8d;
+  font-size: 0.85rem;
+}
+
+.recordDetails {
+  margin-bottom: 1rem;
+}
+
+.recordParameter {
+  color: #2c3e50;
+  font-size: 0.95rem;
+  margin-bottom: 0.5rem;
+}
+
+.recordParameter strong {
+  color: #667eea;
+}
+
+.recordMeta {
+  color: #7f8c8d;
+  font-size: 0.85rem;
+}
+
+.viewRecordBtn {
+  width: 100%;
+  padding: 0.75rem;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.viewRecordBtn:hover {
+  transform: scale(1.02);
+}
+
+/* 6. Health Trends */
+.trendsPlaceholder {
+  background: white;
+  border-radius: 10px;
+  padding: 3rem;
+  text-align: center;
+  color: #7f8c8d;
+  border: 2px dashed #e9ecef;
+}
+
+/* 7. Recent Health Activity */
+.activityList {
+  background: white;
+  border-radius: 10px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.activityItem {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.activityItem:last-child {
+  border-bottom: none;
+}
+
+.activityIcon {
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+
+.activityContent {
+  flex: 1;
+}
+
+.activityTitle {
+  font-weight: 600;
+  color: #2c3e50;
+  margin-bottom: 0.25rem;
+}
+
+.activityDescription {
+  font-size: 0.9rem;
+  color: #7f8c8d;
+}
+
+.activityDate {
+  font-size: 0.85rem;
+  color: #95a5a6;
+  flex-shrink: 0;
+}
+
+/* 8. Quick Actions */
+.quickActionsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1rem;
+}
+
+.quickActionBtn {
+  background: white;
+  border: 2px solid #e9ecef;
+  border-radius: 10px;
+  padding: 1.5rem 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.quickActionBtn:hover {
+  border-color: #4a5568;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(74, 85, 104, 0.2);
+}
+
+.actionIcon {
+  font-size: 2rem;
+}
+
+.actionLabel {
+  font-weight: 600;
+  color: #2c3e50;
+  font-size: 0.95rem;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .dashboard {
+    padding: 1rem 0.5rem;
+  }
+
+  .welcomeHeader {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 1.5rem;
+  }
+
+  .welcomeText h1 {
+    font-size: 1.5rem;
+  }
+
+  .dateDisplay {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .healthOverviewGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .conditionsCard, .allergiesCard {
+    grid-column: span 1;
+  }
+
+  .aiInputContainer {
+    flex-direction: column;
+  }
+
+  .recordsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .quickActionsGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .noProfileBanner {
+    flex-direction: column;
+    text-align: center;
+    padding: 2rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .welcomeText h1 {
+    font-size: 1.25rem;
+  }
+
+  .sectionTitle {
+    font-size: 1.25rem;
+  }
+
+  .overviewValue {
+    font-size: 1.25rem;
+  }
+
+  .quickActionsGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Empty States */
+.emptyState {
+  text-align: center;
+  padding: 3rem 2rem;
+  background: #f8f9fa;
+  border-radius: 12px;
+  border: 2px dashed #dee2e6;
+}
+
+.emptyIcon {
+  font-size: 4rem;
+  display: block;
+  margin-bottom: 1rem;
+  opacity: 0.6;
+}
+
+.emptyState p {
+  font-size: 1.1rem;
+  color: #495057;
+  margin: 0 0 0.5rem 0;
+}
+
+.emptySubtext {
+  font-size: 0.95rem;
+  color: #6c757d;
+  margin-bottom: 1.5rem !important;
+}
+
+.uploadBtn {
+  background: #667eea;
+  color: white;
+  border: none;
+  padding: 0.75rem 2rem;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.uploadBtn:hover {
+  background: #5568d3;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+/* Trends Section */
+.trendsContainer {
+  margin-top: 1rem;
+}
+
+.trendsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+
+.trendCard {
+  background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+  border: 1px solid #e0e0e0;
+  border-radius: 12px;
+  padding: 1.5rem;
+  transition: all 0.3s;
+}
+
+.trendCard:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  transform: translateY(-2px);
+}
+
+.trendHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.trendHeader h4 {
+  font-size: 0.95rem;
+  color: #2c3e50;
+  margin: 0;
+  font-weight: 600;
+}
+
+.trendBadge {
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.trendBadge.up {
+  background: #fef3c7;
+  color: #f59e0b;
+}
+
+.trendBadge.down {
+  background: #d1fae5;
+  color: #10b981;
+}
+
+.trendBadge.stable {
+  background: #f3f4f6;
+  color: #6b7280;
+}
+
+.trendValue {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.currentValue {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #1e40af;
+}
+
+.unit {
+  font-size: 1rem;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+.trendChart {
+  width: 100%;
+  height: 60px;
+  margin-bottom: 1rem;
+  background: #f8fafc;
+  border-radius: 6px;
+}
+
+.trendFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 0.75rem;
+  border-top: 1px solid #e5e7eb;
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+
+.dataPoints {
+  font-weight: 600;
+}
+
+.dateRange {
+  color: #9ca3af;
+}
+
+.referenceRange {
+  margin-top: 0.75rem;
+  padding: 0.5rem;
+  background: #eff6ff;
+  border-left: 3px solid #3b82f6;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  color: #1e40af;
+}
+
+.trendsPlaceholder {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: #6b7280;
+  background: #f9fafb;
+  border-radius: 8px;
+  border: 2px dashed #e5e7eb;
+}
+
+.trendsPlaceholder p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}

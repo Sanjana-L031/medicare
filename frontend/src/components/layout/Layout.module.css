@@ -1,0 +1,35 @@
+.layout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.container {
+  display: flex;
+  flex: 1;
+  margin-top: 60px;
+}
+
+.content {
+  flex: 1;
+  padding: 2rem;
+  margin-left: 250px;
+  transition: margin-left 0.3s ease;
+  background-color: #f5f5f5;
+  min-height: calc(100vh - 60px);
+}
+
+.content.expanded {
+  margin-left: 60px;
+}
+
+@media (max-width: 768px) {
+  .content {
+    margin-left: 0;
+    padding: 1rem;
+  }
+
+  .content.expanded {
+    margin-left: 0;
+  }
+}

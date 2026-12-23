@@ -1,0 +1,132 @@
+.voice-container {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.voice-btn {
+  padding: 10px 20px;
+  border: 2px solid #4a90e2;
+  border-radius: 25px;
+  background: white;
+  color: #4a90e2;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.voice-btn:hover {
+  background: #4a90e2;
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(74, 144, 226, 0.3);
+}
+
+.voice-btn:active {
+  transform: translateY(0);
+}
+
+.voice-btn-listening {
+  background: #ff4444;
+  color: white;
+  border-color: #ff4444;
+  animation: pulse 1.5s infinite;
+}
+
+.voice-btn-listening:hover {
+  background: #cc0000;
+  border-color: #cc0000;
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 68, 68, 0.7);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(255, 68, 68, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 68, 68, 0);
+  }
+}
+
+.voice-btn-disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.voice-btn-disabled:hover {
+  background: white;
+  color: #4a90e2;
+  transform: none;
+  box-shadow: none;
+}
+
+.voice-btn-unsupported {
+  background: #ccc;
+  border-color: #999;
+  color: #666;
+  cursor: not-allowed;
+}
+
+.voice-btn-unsupported:hover {
+  background: #ccc;
+  color: #666;
+  transform: none;
+  box-shadow: none;
+}
+
+.interim-text {
+  background: #f0f8ff;
+  border: 1px solid #4a90e2;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 14px;
+  color: #333;
+  animation: fadeIn 0.3s ease;
+}
+
+.interim-label {
+  font-weight: 600;
+  color: #4a90e2;
+}
+
+.voice-error {
+  background: #fff3cd;
+  border: 1px solid #ffc107;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+  color: #856404;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+  .voice-btn {
+    padding: 8px 16px;
+    font-size: 13px;
+  }
+  
+  .interim-text,
+  .voice-error {
+    font-size: 12px;
+  }
+}

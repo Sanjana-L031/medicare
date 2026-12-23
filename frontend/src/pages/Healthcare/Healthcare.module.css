@@ -1,0 +1,1127 @@
+.healthcare {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+.pageHeader {
+  margin-bottom: 2rem;
+}
+
+.pageHeader h1 {
+  font-size: 2rem;
+  color: #2c3e50;
+  margin: 0 0 0.5rem 0;
+}
+
+.subtitle {
+  color: #7f8c8d;
+  font-size: 1rem;
+  margin: 0;
+}
+
+/* Tabs */
+.tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 2rem;
+  border-bottom: 2px solid #e1e8ed;
+  flex-wrap: wrap;
+}
+
+.tab {
+  background: none;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #7f8c8d;
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  transition: all 0.3s;
+}
+
+.tab:hover {
+  color: #667eea;
+}
+
+.tab.active {
+  color: #667eea;
+  border-bottom-color: #667eea;
+}
+
+.tabContent {
+  animation: fadeIn 0.3s;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Search Controls */
+.searchControls {
+  background: white;
+  border-radius: 12px;
+  padding: 25px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  margin-bottom: 25px;
+}
+
+.locationSection {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.locationButtons {
+  display: flex;
+  gap: 15px;
+  flex: 1;
+  flex-wrap: wrap;
+}
+
+.locationBtn {
+  flex: 1;
+  min-width: 200px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  padding: 14px 28px;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.locationBtn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.locationBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.manualBtn {
+  background: #f8f9fa;
+  color: #667eea;
+  border: 2px solid #667eea;
+  padding: 14px 28px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.manualBtn:hover {
+  background: #667eea;
+  color: white;
+}
+
+.locationDisplay {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #d4edda;
+  padding: 14px 20px;
+  border-radius: 8px;
+  color: #155724;
+  font-weight: 500;
+}
+
+.locationIcon {
+  font-size: 1.3rem;
+}
+
+.changeLocationBtn {
+  background: white;
+  color: #155724;
+  border: 1px solid #155724;
+  padding: 6px 16px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.changeLocationBtn:hover {
+  background: #155724;
+  color: white;
+}
+
+/* Manual Input */
+.manualInput {
+  margin-top: 20px;
+  padding: 20px;
+  background: #f8f9fa;
+  border-radius: 8px;
+  border: 2px dashed #667eea;
+}
+
+.manualInputGroup {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.manualInputGroup input {
+  flex: 1;
+  min-width: 150px;
+  padding: 12px;
+  border: 1px solid #e1e8ed;
+  border-radius: 6px;
+  font-size: 1rem;
+}
+
+.manualInputGroup input:focus {
+  outline: none;
+  border-color: #667eea;
+}
+
+.searchManualBtn {
+  background: #667eea;
+  color: white;
+  border: none;
+  padding: 12px 32px;
+  border-radius: 6px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.searchManualBtn:hover:not(:disabled) {
+  background: #5568d3;
+}
+
+.searchManualBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.manualHint {
+  margin: 10px 0 0 0;
+  font-size: 0.9rem;
+  color: #657786;
+}
+
+/* Filters */
+.filters {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.filterBtn {
+  background: #f8f9fa;
+  border: 1px solid #e1e8ed;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.filterBtn:hover {
+  background: #e6e9fa;
+  border-color: #667eea;
+}
+
+.filterBtn.active {
+  background: #667eea;
+  color: white;
+  border-color: #667eea;
+}
+
+/* Radius Control */
+.radiusControl {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.radiusControl label {
+  font-weight: 600;
+  color: #2c3e50;
+}
+
+.radiusControl select {
+  padding: 10px 15px;
+  border: 1px solid #e1e8ed;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  cursor: pointer;
+  background: white;
+}
+
+.radiusControl select:focus {
+  outline: none;
+  border-color: #667eea;
+}
+
+/* Privacy Notice */
+.privacyNotice {
+  background: #fff3cd;
+  border: 1px solid #ffc107;
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9rem;
+  color: #856404;
+}
+
+.privacyIcon {
+  font-size: 1.2rem;
+}
+
+/* Loading */
+.loading {
+  text-align: center;
+  padding: 60px 20px;
+}
+
+.spinner {
+  width: 50px;
+  height: 50px;
+  border: 5px solid #e1e8ed;
+  border-top-color: #667eea;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin: 0 auto 20px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Error */
+.error {
+  background: #f8d7da;
+  border: 1px solid #f5c6cb;
+  border-radius: 8px;
+  padding: 15px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: #721c24;
+}
+
+.errorIcon {
+  font-size: 1.3rem;
+  flex-shrink: 0;
+}
+
+/* Results */
+.results h2 {
+  color: #2c3e50;
+  margin-bottom: 20px;
+}
+
+.facilityGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 20px;
+}
+
+/* Facility Card */
+.facilityCard {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s;
+  border-left: 4px solid #667eea;
+}
+
+.facilityCard:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  transform: translateY(-2px);
+}
+
+.facilityHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 15px;
+}
+
+.facilityTitle {
+  flex: 1;
+}
+
+.facilityTitle h3 {
+  margin: 0 0 8px 0;
+  color: #2c3e50;
+  font-size: 1.1rem;
+}
+
+.typeBadge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  background: #e6e9fa;
+  color: #667eea;
+}
+
+.typeBadge.hospital {
+  background: #ffe6e6;
+  color: #dc3545;
+}
+
+.typeBadge.clinic {
+  background: #d4edda;
+  color: #28a745;
+}
+
+.typeBadge.pharmacy {
+  background: #d1ecf1;
+  color: #17a2b8;
+}
+
+.typeBadge.dentist {
+  background: #fff3cd;
+  color: #856404;
+}
+
+.saveBtn {
+  background: none;
+  border: none;
+  font-size: 1.8rem;
+  cursor: pointer;
+  color: #ccc;
+  transition: all 0.3s;
+  padding: 0;
+  line-height: 1;
+}
+
+.saveBtn:hover {
+  transform: scale(1.2);
+}
+
+.saveBtn.saved {
+  color: #ffc107;
+}
+
+/* Facility Details */
+.facilityDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.distance {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: #667eea;
+  font-size: 0.95rem;
+}
+
+.detailItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: #657786;
+}
+
+.detailItem .icon {
+  font-size: 1.1rem;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.open {
+  color: #28a745;
+  font-weight: 600;
+}
+
+.closed {
+  color: #dc3545;
+  font-weight: 600;
+}
+
+.services {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.85rem;
+}
+
+.servicesList {
+  color: #657786;
+  line-height: 1.5;
+}
+
+.address,
+.contact,
+.hours {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: #657786;
+}
+
+.icon {
+  font-size: 1.1rem;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.emergencyBadge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #ffe6e6;
+  padding: 8px 12px;
+  border-radius: 6px;
+  color: #dc3545;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.accessibilityBadge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #d1ecf1;
+  padding: 8px 12px;
+  border-radius: 6px;
+  color: #17a2b8;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* Facility Actions */
+.facilityActions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.actionBtn {
+  flex: 1;
+  min-width: 80px;
+  background: #f8f9fa;
+  border: 1px solid #e1e8ed;
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  text-align: center;
+}
+
+.actionBtn:hover {
+  background: #667eea;
+  color: white;
+  border-color: #667eea;
+}
+
+/* Emergency Section */
+.emergencySection {
+  animation: fadeIn 0.3s;
+}
+
+.emergencyHeader {
+  background: white;
+  border-radius: 12px;
+  padding: 25px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  margin-bottom: 25px;
+}
+
+.emergencyWarning {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  background: #ffe6e6;
+  padding: 20px;
+  border-radius: 8px;
+  border-left: 4px solid #dc3545;
+  margin-bottom: 20px;
+}
+
+.warningIcon {
+  font-size: 2rem;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+.emergencyWarning h2 {
+  margin: 0 0 5px 0;
+  color: #dc3545;
+  font-size: 1.3rem;
+}
+
+.emergencyWarning p {
+  margin: 0;
+  color: #721c24;
+  font-size: 0.95rem;
+}
+
+.emergencyCallButtons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+}
+
+.emergencyCallBtn {
+  background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+  color: white;
+  border: none;
+  padding: 20px;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+}
+
+.emergencyCallBtn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 20px rgba(220, 53, 69, 0.4);
+}
+
+.callIcon {
+  font-size: 2.5rem;
+  flex-shrink: 0;
+}
+
+.callLabel {
+  font-size: 0.85rem;
+  opacity: 0.9;
+  margin-bottom: 4px;
+}
+
+.callNumber {
+  font-size: 1.8rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.savedContact {
+  background: white;
+  border-radius: 12px;
+  padding: 25px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  margin-bottom: 25px;
+}
+
+.savedContact h3 {
+  margin: 0 0 15px 0;
+  color: #2c3e50;
+  font-size: 1.1rem;
+}
+
+.contactCard {
+  background: #f8f9fa;
+  border-radius: 8px;
+  padding: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  border-left: 4px solid #667eea;
+}
+
+.contactInfo {
+  flex: 1;
+}
+
+.contactInfo div {
+  margin-bottom: 5px;
+}
+
+.contactInfo div:last-child {
+  margin-bottom: 0;
+}
+
+.contactInfo strong {
+  font-size: 1.1rem;
+  color: #2c3e50;
+}
+
+.callContactBtn {
+  background: #667eea;
+  color: white;
+  text-decoration: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  transition: all 0.3s;
+  white-space: nowrap;
+}
+
+.callContactBtn:hover {
+  background: #5568d3;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+.emergencyFacilities {
+  background: white;
+  border-radius: 12px;
+  padding: 25px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.emergencyFacilities h3 {
+  margin: 0 0 20px 0;
+  color: #2c3e50;
+  font-size: 1.1rem;
+}
+
+/* Saved Section */
+.savedSection {
+  animation: fadeIn 0.3s;
+}
+
+.savedSection h2 {
+  color: #2c3e50;
+  margin-bottom: 20px;
+}
+
+/* Map Container */
+.mapContainer {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  margin-bottom: 25px;
+}
+
+.mapHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.mapHeader h3 {
+  margin: 0;
+  color: #2c3e50;
+  font-size: 1.1rem;
+}
+
+.toggleMapBtn {
+  background: #f8f9fa;
+  border: 1px solid #e1e8ed;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.toggleMapBtn:hover {
+  background: #667eea;
+  color: white;
+  border-color: #667eea;
+}
+
+.mapFrame {
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #e1e8ed;
+}
+
+.staticMap {
+  position: relative;
+  width: 100%;
+  height: 400px;
+  background: linear-gradient(135deg, #e8eef7 0%, #f5f7fa 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.userMarker {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  z-index: 10;
+}
+
+.markerIcon {
+  font-size: 2rem;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+}
+
+.markerLabel {
+  background: white;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  white-space: nowrap;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.facilityMarker {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: transform 0.2s;
+  z-index: 5;
+}
+
+.facilityMarker:hover {
+  transform: scale(1.2);
+  z-index: 15;
+}
+
+.facilityMarker .markerIcon {
+  font-size: 1.5rem;
+}
+
+.facilityMarker .markerLabel {
+  font-size: 0.7rem;
+  max-width: 120px;
+}
+
+.mapInfo {
+  position: absolute;
+  bottom: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.openFullMap {
+  background: white;
+  color: #667eea;
+  text-decoration: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  transition: all 0.3s;
+  display: inline-block;
+}
+
+.openFullMap:hover {
+  background: #667eea;
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+/* Empty State */
+.emptyState {
+  text-align: center;
+  padding: 80px 20px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.emptyIcon {
+  font-size: 4rem;
+  margin-bottom: 20px;
+  display: block;
+}
+
+.emptyState p {
+  color: #2c3e50;
+  font-size: 1.1rem;
+  margin-bottom: 10px;
+}
+
+.subtext {
+  color: #657786;
+  font-size: 0.95rem;
+}
+
+/* Modal */
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+.modalContent {
+  background: white;
+  border-radius: 12px;
+  max-width: 600px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+}
+
+.modalHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 25px 30px;
+  border-bottom: 1px solid #e1e8ed;
+}
+
+.modalHeader h2 {
+  margin: 0;
+  color: #2c3e50;
+  font-size: 1.4rem;
+}
+
+.closeBtn {
+  background: none;
+  border: none;
+  font-size: 2rem;
+  color: #657786;
+  cursor: pointer;
+  line-height: 1;
+  transition: color 0.3s;
+  padding: 0;
+}
+
+.closeBtn:hover {
+  color: #2c3e50;
+}
+
+.modalBody {
+  padding: 25px 30px;
+}
+
+.detailRow {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 15px;
+  margin-bottom: 15px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #f8f9fa;
+}
+
+.detailRow:last-child {
+  border-bottom: none;
+}
+
+.detailRow strong {
+  color: #657786;
+  font-weight: 600;
+}
+
+.detailRow span {
+  color: #2c3e50;
+}
+
+.badge {
+  background: #ffe6e6;
+  color: #dc3545;
+  padding: 10px 15px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-top: 10px;
+  display: inline-block;
+}
+
+.dataSource {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid #e1e8ed;
+  text-align: center;
+  color: #657786;
+}
+
+.modalActions {
+  padding: 20px 30px;
+  border-top: 1px solid #e1e8ed;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.modalActionBtn {
+  flex: 1;
+  min-width: 120px;
+  background: #f8f9fa;
+  border: 1px solid #e1e8ed;
+  padding: 12px 16px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  text-align: center;
+}
+
+.modalActionBtn:hover {
+  background: #667eea;
+  color: white;
+  border-color: #667eea;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .healthcare {
+    padding: 1rem 0.5rem;
+  }
+
+  .pageHeader h1 {
+    font-size: 1.5rem;
+  }
+
+  .tabs {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tab {
+    white-space: nowrap;
+  }
+
+  .facilityGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .locationSection {
+    flex-direction: column;
+  }
+
+  .locationButtons {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .filters {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    flex-wrap: nowrap;
+  }
+
+  .filterBtn {
+    white-space: nowrap;
+  }
+
+  .emergencyCallButtons {
+    grid-template-columns: 1fr;
+  }
+
+  .contactCard {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .callContactBtn {
+    width: 100%;
+  }
+
+  .manualInputGroup {
+    flex-direction: column;
+  }
+
+  .detailRow {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+
+  .modalContent {
+    max-height: 95vh;
+  }
+
+  .modalHeader,
+  .modalBody,
+  .modalActions {
+    padding: 20px;
+  }
+
+  .staticMap {
+    height: 300px;
+  }
+
+  .facilityMarker .markerLabel {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .facilityActions {
+    flex-direction: column;
+  }
+
+  .actionBtn {
+    width: 100%;
+  }
+
+  .modalActionBtn {
+    width: 100%;
+  }
+
+  .emergencyWarning {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .callLabel {
+    font-size: 0.8rem;
+  }
+
+  .callNumber {
+    font-size: 1.5rem;
+  }
+}

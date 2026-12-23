@@ -1,0 +1,221 @@
+/* Comparison Bar Component Styles */
+
+.comparisonBar {
+  background: white;
+  border-radius: 8px;
+  padding: 1.5rem;
+  border: 1px solid #e0e0e0;
+  margin-bottom: 1rem;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.header h4 {
+  font-size: 1rem;
+  color: #2c3e50;
+  margin: 0;
+}
+
+.unit {
+  font-size: 0.85rem;
+  color: #7f8c8d;
+  font-weight: 600;
+}
+
+.barContainer {
+  position: relative;
+  height: 100px;
+  margin: 2rem 0;
+}
+
+.referenceRange {
+  position: absolute;
+  top: 40%;
+  height: 20%;
+  background: rgba(76, 175, 80, 0.1);
+  border: 2px dashed #4caf50;
+  border-radius: 4px;
+}
+
+.marker {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.marker.previous {
+  z-index: 1;
+}
+
+.marker.current {
+  z-index: 2;
+}
+
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.previous .dot {
+  background: #95a5a6;
+}
+
+.current .dot {
+  background: #667eea;
+}
+
+.dot.outOfRange {
+  background: #e74c3c;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.2);
+  }
+}
+
+.label {
+  margin-top: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: white;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  min-width: 60px;
+}
+
+.labelText {
+  font-size: 0.7rem;
+  color: #7f8c8d;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.labelValue {
+  font-size: 0.9rem;
+  color: #2c3e50;
+  font-weight: 700;
+}
+
+.connection {
+  position: absolute;
+  top: 50%;
+  height: 3px;
+  transform: translateY(-50%);
+  z-index: 0;
+}
+
+.connection.increased {
+  background: linear-gradient(90deg, #95a5a6, #e74c3c);
+}
+
+.connection.decreased {
+  background: linear-gradient(90deg, #95a5a6, #4caf50);
+}
+
+.connection.unchanged {
+  background: #95a5a6;
+}
+
+.scale {
+  position: absolute;
+  bottom: -25px;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+}
+
+.scale span {
+  font-size: 0.75rem;
+  color: #7f8c8d;
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+.changeInfo {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid #e0e0e0;
+  flex-wrap: wrap;
+}
+
+.changeValue {
+  font-size: 1rem;
+  font-weight: 700;
+  padding: 0.25rem 0.75rem;
+  border-radius: 6px;
+}
+
+.changeValue.increased {
+  background: #fee;
+  color: #e74c3c;
+}
+
+.changeValue.decreased {
+  background: #efe;
+  color: #4caf50;
+}
+
+.changeValue.unchanged {
+  background: #f8f9fa;
+  color: #6c757d;
+}
+
+.percentChange {
+  font-size: 0.9rem;
+  color: #6c757d;
+}
+
+.reference {
+  font-size: 0.85rem;
+  color: #7f8c8d;
+  margin-left: auto;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .comparisonBar {
+    padding: 1rem;
+  }
+
+  .barContainer {
+    height: 80px;
+  }
+
+  .label {
+    min-width: 50px;
+  }
+
+  .labelValue {
+    font-size: 0.8rem;
+  }
+
+  .changeInfo {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .reference {
+    margin-left: 0;
+  }
+}

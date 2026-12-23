@@ -1,0 +1,61 @@
+# FastAPI Framework
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+pydantic==2.5.3
+pydantic-settings==2.1.0
+
+# Database
+motor==3.3.2
+pymongo==4.6.1
+beanie==1.24.0
+
+# Authentication & Security
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+python-multipart==0.0.6
+bcrypt==4.1.2
+
+# HTTP Client
+httpx==0.26.0
+aiohttp==3.9.1
+
+# CORS
+python-dotenv==1.0.0
+
+# Date & Time
+python-dateutil==2.8.2
+
+# File Processing
+python-magic==0.4.27
+pillow==10.2.0
+PyMuPDF==1.23.8
+
+# OCR & Image Processing
+pytesseract==0.3.10
+opencv-python==4.9.0.80
+pdf2image==1.17.0
+poppler-utils==0.1.0  # Required for pdf2image on some systems
+
+# AI/ML - Local embeddings for RAG
+sentence-transformers==2.3.1
+numpy==1.24.3
+scikit-learn==1.3.2
+
+# Google Gemini for multilingual support (internal use)
+google-generativeai>=0.8.0
+
+# Translation
+deep-translator==1.11.4
+langdetect==1.0.9
+
+# Utilities
+email-validator==2.1.0
+phonenumbers==8.13.27
+
+# Logging
+loguru==0.7.2
+
+# Testing (optional)
+pytest==7.4.4
+pytest-asyncio==0.23.3
+httpx==0.26.0

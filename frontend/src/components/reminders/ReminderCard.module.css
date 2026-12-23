@@ -1,0 +1,376 @@
+.reminderCard {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s;
+  position: relative;
+  border-left: 4px solid;
+}
+
+.reminderCard:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  transform: translateY(-2px);
+}
+
+.reminderCard.pending {
+  border-left-color: #667eea;
+  background: linear-gradient(to right, rgba(102, 126, 234, 0.05), white);
+}
+
+.reminderCard.taken {
+  border-left-color: #28a745;
+  background: linear-gradient(to right, rgba(40, 167, 69, 0.05), white);
+}
+
+.reminderCard.skipped {
+  border-left-color: #ffc107;
+  background: linear-gradient(to right, rgba(255, 193, 7, 0.05), white);
+}
+
+.reminderCard.missed {
+  border-left-color: #dc3545;
+  background: linear-gradient(to right, rgba(220, 53, 69, 0.05), white);
+}
+
+.reminderCard.snoozed {
+  border-left-color: #6c757d;
+  background: linear-gradient(to right, rgba(108, 117, 125, 0.05), white);
+}
+
+/* Card Header */
+.cardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.timeSection {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.timeIcon {
+  font-size: 1.3rem;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+}
+
+.time {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #2c3e50;
+}
+
+.statusBadge {
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.statusBadge.pending {
+  background: #d6e0f5;
+  color: #4a5e9e;
+}
+
+.statusBadge.taken {
+  background: #d4edda;
+  color: #155724;
+}
+
+.statusBadge.skipped {
+  background: #fff3cd;
+  color: #856404;
+}
+
+.statusBadge.missed {
+  background: #f8d7da;
+  color: #721c24;
+}
+
+.statusBadge.snoozed {
+  background: #d6d8db;
+  color: #495057;
+}
+
+/* Card Body */
+.cardBody {
+  margin-bottom: 15px;
+}
+
+.medicineName {
+  font-size: 1.2rem;
+  color: #2c3e50;
+  margin: 0 0 8px 0;
+  font-weight: 600;
+}
+
+.dosage {
+  color: #657786;
+  font-size: 0.95rem;
+  margin: 0 0 10px 0;
+}
+
+.foodInfo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f8f9fa;
+  padding: 8px 12px;
+  border-radius: 6px;
+  margin-top: 10px;
+}
+
+.foodIcon {
+  font-size: 1.1rem;
+}
+
+.foodText {
+  font-size: 0.9rem;
+  color: #495057;
+  font-weight: 500;
+}
+
+.notes {
+  background: #fff3cd;
+  padding: 10px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  margin-top: 10px;
+  color: #856404;
+}
+
+.snoozeInfo {
+  background: #d6d8db;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  margin-top: 10px;
+  color: #495057;
+  font-weight: 500;
+}
+
+/* Card Actions */
+.cardActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 15px;
+  border-top: 1px solid #e1e8ed;
+}
+
+.actionBtn {
+  flex: 1;
+  min-width: 80px;
+  padding: 10px 15px;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.actionBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.takeBtn {
+  background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+  color: white;
+}
+
+.takeBtn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+}
+
+.skipBtn {
+  background: #ffc107;
+  color: #856404;
+}
+
+.skipBtn:hover:not(:disabled) {
+  background: #ffb300;
+  transform: translateY(-2px);
+}
+
+.snoozeGroup {
+  display: flex;
+  gap: 5px;
+  flex: 1.5;
+  min-width: 150px;
+}
+
+.snoozeSelect {
+  flex: 1;
+  padding: 10px;
+  border: 1px solid #e1e8ed;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: white;
+  cursor: pointer;
+  transition: border-color 0.3s;
+}
+
+.snoozeSelect:focus {
+  outline: none;
+  border-color: #667eea;
+}
+
+.snoozeSelect:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.snoozeBtn {
+  background: #6c757d;
+  color: white;
+  min-width: 90px;
+}
+
+.snoozeBtn:hover:not(:disabled) {
+  background: #5a6268;
+  transform: translateY(-2px);
+}
+
+/* Notes Section */
+.notesSection {
+  margin-top: 15px;
+  padding-top: 15px;
+  border-top: 1px solid #e1e8ed;
+  animation: slideDown 0.3s ease-out;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.notesInput {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #e1e8ed;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-family: inherit;
+  resize: vertical;
+  transition: border-color 0.3s;
+  box-sizing: border-box;
+}
+
+.notesInput:focus {
+  outline: none;
+  border-color: #667eea;
+}
+
+.notesActions {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.confirmTakeBtn {
+  flex: 1;
+  padding: 10px;
+  background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.confirmTakeBtn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+}
+
+.confirmTakeBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.cancelBtn {
+  padding: 10px 20px;
+  background: white;
+  color: #657786;
+  border: 1px solid #e1e8ed;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.cancelBtn:hover:not(:disabled) {
+  background: #f8f9fa;
+}
+
+.cancelBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Loading Overlay */
+.loadingOverlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  z-index: 10;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid #e1e8ed;
+  border-top-color: #667eea;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .cardActions {
+    flex-direction: column;
+  }
+
+  .actionBtn {
+    width: 100%;
+  }
+
+  .snoozeGroup {
+    width: 100%;
+  }
+}
